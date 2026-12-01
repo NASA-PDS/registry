@@ -35,7 +35,7 @@ Setup:
 
     Source your registry credentials into the shell environment before running:
 
-        source ~/.pds/registry-client-prod.env
+        source ~/.pds/.registry-client
 
 Usage:
     python scripts/audit_collection.py <collection_lidvid> [options]
@@ -46,12 +46,12 @@ Examples:
         urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 --no-registry
 
     # Full audit including registry counts (credentials must be sourced first)
-    source ~/.pds/registry-client-prod.env
+    source ~/.pds/.registry-client
     python scripts/audit_collection.py \\
         urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0
 
     # Audit multiple collections — pass directly or via a file
-    source ~/.pds/registry-client-prod.env
+    source ~/.pds/.registry-client
     python scripts/audit_collection.py \\
         urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \\
         urn:nasa:pds:mars2020_mastcam-z_ops:data_raw::14.0
@@ -60,7 +60,7 @@ Examples:
 
     # Full audit + LIDVID-level diff written to CSV files
     # summary.csv goes to audit_results/, diff CSVs to per-collection subdirs
-    source ~/.pds/registry-client-prod.env
+    source ~/.pds/.registry-client
     python scripts/audit_collection.py \\
         urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \\
         urn:nasa:pds:mars2020_mastcam-z_ops:data_raw::14.0 \\
@@ -331,7 +331,7 @@ def load_credentials(env_file: Path | None) -> None:
     """Supplement shell-environment credentials from an optional env file.
 
     Registry credentials are expected to be sourced into the shell environment
-    before this script is invoked (e.g. ``source ~/.pds/registry-client-prod.env``).
+    before this script is invoked (e.g. ``source ~/.pds/.registry-client``).
     This function only supplements: it calls ``os.environ.setdefault`` so
     already-set variables are never overwritten.
 

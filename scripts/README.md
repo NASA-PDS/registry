@@ -247,64 +247,99 @@ With `--check-files`, pages through the collection and every member product in t
 
 The check reports how many products it examined against the total the API reports, so a failed page or a paging gap is flagged rather than passing as a clean result. It needs no registry credentials, but it reads about 1,000 products per request and so can take a long time for large collections (roughly 40 minutes for a collection of 1.4 million products).
 
-#### Requirements
+#### Prerequisites
 
-- Python 3.9 or higher
-- [pds-registry-client](https://github.com/NASA-PDS/registry-client/) — provides the `pds.aossrequestsigner` library used for signed OpenSearch requests
-- Access credentials to the PDS Registry OpenSearch instance
+- Git and Python 3.9 or higher
+- Network access to `https://pds.mcp.nasa.gov` (all runs)
+- A registry credentials file (only for runs that query the registry; see step 3). `--no-registry` runs, including `--check-files`, need no credentials.
 
-#### Installation
+#### Procedure
 
-Follow the shared installation steps in the [Installation](#installation) section above, then verify the registry client library is available:
-
-```bash
-python -c "import pds.aossrequestsigner; print('OK')"
-```
-
-If the import fails, ensure `pds.registry-client` is listed in `scripts/requirements.txt` and re-run:
+**1. Install the tool (once)**
 
 ```bash
+git clone https://github.com/NASA-PDS/registry.git
+cd registry
+git checkout develop
+python3 -m venv venv
+source venv/bin/activate
 pip install -r scripts/requirements.txt
 ```
 
-#### Configuration
+For csh/tcsh, use `source venv/bin/activate.csh`.
 
-The script reads credentials **from the shell environment**. Source your credentials file before running — do not rely on the optional `--env-file` flag for routine use:
-
-```bash
-ENV_FILE="<path-to-your-registry-client-env-file>"
-source "${ENV_FILE}"
-```
-
-The following environment variables must be set:
-
-- `REQUEST_SIGNER_AWS_ACCOUNT`
-- `REQUEST_SIGNER_AWS_REGION`
-- `REQUEST_SIGNER_CLIENT_ID`
-- `REQUEST_SIGNER_USER_POOL_ID`
-- `REQUEST_SIGNER_IDENTITY_POOL_ID`
-- `REQUEST_SIGNER_AOSS_ENDPOINT`
-- `REQUEST_SIGNER_COGNITO_USER`
-- `REQUEST_SIGNER_COGNITO_PASSWORD`
-
-#### Usage
-
-**Count comparison only (no registry queries):**
+**2. Verify the installation**
 
 ```bash
-python scripts/audit_collection.py \
-    urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \
-    --no-registry
+python scripts/audit_collection.py --help
+python -c "import pds.aossrequestsigner; print('OK')"
 ```
 
-**Full audit including registry counts:**
+Both commands must succeed. The second must print `OK`. If it fails with `ModuleNotFoundError`, re-run the `pip install` command from step 1 with the virtual environment active.
+
+**3. Create the credentials file (once, registry queries only)**
+
+The credentials are the same ones used by `pds-registry-client`. The values are not published: request them from PDS Engineering Node. If you already have a `pds-registry-client` environment file, skip to step 4 and use it.
+
+Set the eight values received, then write the file:
 
 ```bash
-ENV_FILE="<path-to-your-registry-client-env-file>"
-source "${ENV_FILE}"
-python scripts/audit_collection.py \
-    urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0
+AWS_ACCOUNT="<value-received>"
+AWS_REGION="<value-received>"
+CLIENT_ID="<value-received>"
+USER_POOL_ID="<value-received>"
+IDENTITY_POOL_ID="<value-received>"
+AOSS_ENDPOINT="<value-received>"
+COGNITO_USER="<value-received>"
+COGNITO_PASSWORD="<value-received>"
+
+mkdir -p "${HOME}/.pds"
+cat > "${HOME}/.pds/.registry-client" <<ENVEOF
+export REQUEST_SIGNER_AWS_ACCOUNT='${AWS_ACCOUNT}'
+export REQUEST_SIGNER_AWS_REGION='${AWS_REGION}'
+export REQUEST_SIGNER_CLIENT_ID='${CLIENT_ID}'
+export REQUEST_SIGNER_USER_POOL_ID='${USER_POOL_ID}'
+export REQUEST_SIGNER_IDENTITY_POOL_ID='${IDENTITY_POOL_ID}'
+export REQUEST_SIGNER_AOSS_ENDPOINT='${AOSS_ENDPOINT}'
+export REQUEST_SIGNER_COGNITO_USER='${COGNITO_USER}'
+export REQUEST_SIGNER_COGNITO_PASSWORD='${COGNITO_PASSWORD}'
+ENVEOF
+chmod 600 "${HOME}/.pds/.registry-client"
 ```
+
+Never commit this file to version control.
+
+**4. Load the credentials (each new shell, registry queries only)**
+
+The script reads credentials from the shell environment, so source the file in the same shell that runs the script:
+
+```bash
+source "${HOME}/.pds/.registry-client"
+```
+
+**5. Run the audit**
+
+From the repository root, with the virtual environment active (`source venv/bin/activate`). The collection LIDVID is the value being audited; set it once:
+
+```bash
+COLLECTION="urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0"
+```
+
+| Goal | Command | Credentials |
+|---|---|---|
+| Compare label, inventory and API counts | `python scripts/audit_collection.py "${COLLECTION}" --no-registry` | No |
+| Compare counts including the registry | `python scripts/audit_collection.py "${COLLECTION}"` | Yes |
+| Check file paths and checksums (slow for large collections) | `python scripts/audit_collection.py "${COLLECTION}" --no-registry --check-files --output-dir ./audit_results/` | No |
+| List the exact LIDVIDs missing from the registry | `python scripts/audit_collection.py "${COLLECTION}" --diff --output-dir ./audit_results/` | Yes |
+| Explain the results in plain language | `python scripts/audit_collection.py "${COLLECTION}" --verbose-report` | Yes (for the harvest-time comparison) |
+
+Options combine, for example `--diff --check-files --verbose-report --output-dir ./audit_results/`. The sections below describe the output.
+
+**6. Review the results**
+
+See [Output](#output-1) and [Interpreting Results](#interpreting-results). Files written with `--output-dir` are listed under that heading.
+
+#### Other Usage
 
 **Audit multiple collections:**
 
@@ -316,35 +351,6 @@ python scripts/audit_collection.py \
 
 # Or supply a file (blank lines and # comments are ignored)
 python scripts/audit_collection.py --from-file collections.txt
-```
-
-**LIDVID-level diff with file output:**
-
-```bash
-python scripts/audit_collection.py \
-    urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \
-    --diff \
-    --output-dir ./audit_results/
-```
-
-**File path and checksum check (no registry credentials needed):**
-
-```bash
-python scripts/audit_collection.py \
-    urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \
-    --no-registry \
-    --check-files \
-    --output-dir ./audit_results/
-```
-
-**Plain-language explanation of the results:**
-
-```bash
-ENV_FILE="<path-to-your-registry-client-env-file>"
-source "${ENV_FILE}"
-python scripts/audit_collection.py \
-    urn:nasa:pds:mars2020_navcam_ops_stereo:data::16.0 \
-    --verbose-report
 ```
 
 **All options:**
@@ -579,21 +585,23 @@ The `diff_*` columns are empty unless `--diff` was passed, and `files_examined` 
 
 **`ModuleNotFoundError: No module named 'pds'`**
 
-The `pds.aossrequestsigner` library is not installed. Run:
+The virtual environment is not active, or the dependencies are not installed. Run from the repository root:
 
 ```bash
+source venv/bin/activate
 pip install -r scripts/requirements.txt
 ```
 
 **`ERROR Missing required environment variables`**
 
-Source your credentials file before running the script:
+Run step 4 in the same shell that runs the script:
 
 ```bash
-ENV_FILE="<path-to-your-registry-client-env-file>"
-source "${ENV_FILE}"
+source "${HOME}/.pds/.registry-client"
 ```
+
+Or use `--no-registry` if registry counts are not needed.
 
 **`ERROR Registry authentication failed`**
 
-Verify your Cognito credentials are current. Temporary credentials expire; re-source your credentials file.
+Check the values in `${HOME}/.pds/.registry-client` (step 3), then re-run step 4. Request corrected credentials from PDS Engineering Node if they are still rejected.
