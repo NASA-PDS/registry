@@ -249,7 +249,7 @@ The check reports how many products it examined against the total the API report
 
 #### Prerequisites
 
-- Git and Python 3.9 or higher
+- Git and Python 3.12 or higher
 - Network access to `https://pds.mcp.nasa.gov` (all runs)
 - A registry credentials file (only for runs that query the registry; see step 3). `--no-registry` runs, including `--check-files`, need no credentials.
 
@@ -294,16 +294,16 @@ COGNITO_USER="<value-received>"
 COGNITO_PASSWORD="<value-received>"
 
 mkdir -p "${HOME}/.pds"
-cat > "${HOME}/.pds/.registry-client" <<ENVEOF
-export REQUEST_SIGNER_AWS_ACCOUNT='${AWS_ACCOUNT}'
-export REQUEST_SIGNER_AWS_REGION='${AWS_REGION}'
-export REQUEST_SIGNER_CLIENT_ID='${CLIENT_ID}'
-export REQUEST_SIGNER_USER_POOL_ID='${USER_POOL_ID}'
-export REQUEST_SIGNER_IDENTITY_POOL_ID='${IDENTITY_POOL_ID}'
-export REQUEST_SIGNER_AOSS_ENDPOINT='${AOSS_ENDPOINT}'
-export REQUEST_SIGNER_COGNITO_USER='${COGNITO_USER}'
-export REQUEST_SIGNER_COGNITO_PASSWORD='${COGNITO_PASSWORD}'
-ENVEOF
+{
+    printf 'export REQUEST_SIGNER_AWS_ACCOUNT=%q\n' "$AWS_ACCOUNT"
+    printf 'export REQUEST_SIGNER_AWS_REGION=%q\n' "$AWS_REGION"
+    printf 'export REQUEST_SIGNER_CLIENT_ID=%q\n' "$CLIENT_ID"
+    printf 'export REQUEST_SIGNER_USER_POOL_ID=%q\n' "$USER_POOL_ID"
+    printf 'export REQUEST_SIGNER_IDENTITY_POOL_ID=%q\n' "$IDENTITY_POOL_ID"
+    printf 'export REQUEST_SIGNER_AOSS_ENDPOINT=%q\n' "$AOSS_ENDPOINT"
+    printf 'export REQUEST_SIGNER_COGNITO_USER=%q\n' "$COGNITO_USER"
+    printf 'export REQUEST_SIGNER_COGNITO_PASSWORD=%q\n' "$COGNITO_PASSWORD"
+} > "${HOME}/.pds/.registry-client"
 chmod 600 "${HOME}/.pds/.registry-client"
 ```
 
@@ -314,7 +314,8 @@ Never commit this file to version control.
 The script reads credentials from the shell environment, so source the file in the same shell that runs the script:
 
 ```bash
-source "${HOME}/.pds/.registry-client"
+CREDENTIALS_FILE="${HOME}/.pds/.registry-client"  # or replace with the path to an existing pds-registry-client environment file
+source "${CREDENTIALS_FILE}"
 ```
 
 **5. Run the audit**
