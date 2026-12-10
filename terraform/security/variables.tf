@@ -18,6 +18,12 @@ variable "readonly_roles" {
   type        = list(string)
 }
 
+variable "unlimited_write_roles" {
+  description = "List of AWS principals (ARNs) allowed to read and write documents on all indexes of the OpenSearch collection. No rule is created when empty."
+  type        = list(string)
+  default     = []
+}
+
 variable "node_list" {
   description = "List of discipline nodes (e.g., ['geo', 'atm', 'img']). For each node, a read-write access rule will be created."
   type        = list(string)

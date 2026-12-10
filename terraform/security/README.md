@@ -38,6 +38,7 @@ No modules.
 | <a name="input_node_list"></a> [node\_list](#input\_node\_list) | List of discipline nodes (e.g., ['geo', 'atm', 'img']). For each node, a read-write access rule will be created. | `list(string)` | n/a | yes |
 | <a name="input_readonly_roles"></a> [readonly\_roles](#input\_readonly\_roles) | List of AWS principals (ARNs) allowed to access the OpenSearch collection with readonly permissions. | `list(string)` | n/a | yes |
 | <a name="input_node_nucleus_harvest_iam_roles"></a> [node\_nucleus\_harvest\_iam\_roles](#input\_node\_nucleus\_harvest\_iam\_roles) | Map of discipline node names to their IAM role ARNs (e.g., { geo = 'arn:aws:iam::...' }). Keys should match entries in node\_list. | `map(string)` | `{}` | no |
+| <a name="input_unlimited_write_roles"></a> [unlimited\_write\_roles](#input\_unlimited\_write\_roles) | List of AWS principals (ARNs) allowed to read and write documents on all indexes of the OpenSearch collection. No rule is created when empty. | `list(string)` | `[]` | no |
 
 ## Outputs
 
