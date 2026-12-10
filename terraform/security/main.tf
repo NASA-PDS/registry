@@ -6,9 +6,10 @@ resource "aws_opensearchserverless_access_policy" "data_access" {
 
   policy = jsonencode(concat(
     [
-      # We consider 3 levels of authorization:
+      # We consider 4 levels of authorization:
       # - full access across the full collection, for admins
       # - read only across the full collection
+      # - read/write access on all indexes (no collection management), for specific IAM roles
       # - write access to specific indexes sharing the same prefix related to a discipline node, e.g. geo-*
       # Authentication access can be granted though Cognito groups or adhoc specific IAM roles.
       {
@@ -61,6 +62,37 @@ resource "aws_opensearchserverless_access_policy" "data_access" {
         "Description" : "PDS - OpenSearch Read-only Access"
       }
     ],
+    # Unlimited write access (all indexes, no collection management) for specific IAM roles.
+    # Skipped when no role is given, as a policy rule requires at least one principal.
+    length(var.unlimited_write_roles) > 0 ? [
+      {
+        Rules = [
+          {
+            "Resource" : [
+              "collection/${var.collection_name}*"
+            ],
+            "Permission" : [
+              "aoss:DescribeCollectionItems"
+            ],
+            "ResourceType" : "collection"
+          },
+          {
+            "Resource" : [
+              "index/*/*"
+            ],
+            "Permission" : [
+              "aoss:UpdateIndex",
+              "aoss:DescribeIndex",
+              "aoss:ReadDocument",
+              "aoss:WriteDocument"
+            ],
+            "ResourceType" : "index"
+          }
+        ],
+        "Principal" : var.unlimited_write_roles,
+        "Description" : "PDS - OpenSearch Unlimited Write Access"
+      }
+    ] : [],
     # Dynamic rules for discipline nodes (e.g., geo, atm, img)
     # Each node gets read-write access to indexes matching {node}-* pattern
     [
