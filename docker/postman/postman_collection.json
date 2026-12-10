@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "14e4c3b8-98d0-43cd-8101-f7b56852ab83",
-    "name": "Planetary Data System API Reference Tests Copy 27",
+    "_postman_id": "65dc2ce0-ede6-4296-a5ae-bb8a7c8c757e",
+    "name": "Planetary Data System API Reference Tests Copy 28",
     "description": "Federated PDS API which provides actionable end points standardized\nbetween the different nodes.\n\n\nContact Support:\n Email: pds-operator@jpl.nasa.gov",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "11337552",
-    "_collection_link": "https://go.postman.co/collection/11337552-14e4c3b8-98d0-43cd-8101-f7b56852ab83?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/11337552-65dc2ce0-ede6-4296-a5ae-bb8a7c8c757e?source=collection_link"
   },
   "item": [
     {
@@ -4449,6 +4449,44 @@
                 {
                   "key": "q",
                   "value": "pds:PickledOnion eq \"No\"\n"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NASA-PDS/registry-api/868 limit bound to 10000",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?limit=10001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10001"
                 }
               ]
             }

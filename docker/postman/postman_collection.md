@@ -1,4 +1,4 @@
-# Planetary Data System API Reference Tests Copy 27
+# Planetary Data System API Reference Tests Copy 28
 
 Federated PDS API which provides actionable end points standardized
 between the different nodes.
@@ -100,6 +100,7 @@ Contact Support:
   - [`GET`] [NASA-PDS/registry-api#343 API falsely reports 10000 hits for hits>10000](#get-nasa-pdsregistry-api343-api-falsely-reports-10000-hits-for-hits10000)
   - [`GET`] [NASA-PDS/registry-api/#638 a query without Accept header returns Json](#get-nasa-pdsregistry-api638-a-query-without-accept-header-returns-json)
   - [`GET`] [registry-api#712 consistent error message for  field name not in LDD (see 406 for wildcard version of this test)S](#get-registry-api712-consistent-error-message-for-field-name-not-in-ldd-see-406-for-wildcard-version-of-this-tests)
+  - [`GET`] [NASA-PDS/registry-api/868 limit bound to 10000](#get-nasa-pdsregistry-api868-limit-bound-to-10000)
 - [opensearch requests](#opensearch-requests)
   - [`GET`] [legacy_registry](#get-legacy_registry)
 - [pds web](#pds-web)
@@ -1230,6 +1231,16 @@ Contact Support:
 
 - Status code is 400
 - Response contains expected LDD error message
+
+---
+
+### `GET` NASA-PDS/registry-api/868 limit bound to 10000
+
+**URL:** `{{baseUrl}}/products?limit=10001`
+
+**Tests:**
+
+- Status code is 400
 
 ---
 
