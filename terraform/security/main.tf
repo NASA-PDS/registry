@@ -78,7 +78,7 @@ resource "aws_opensearchserverless_access_policy" "data_access" {
           },
           {
             "Resource" : [
-              "index/*/*"
+              "index/${var.collection_name}*/*"
             ],
             "Permission" : [
               "aoss:UpdateIndex",
