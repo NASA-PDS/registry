@@ -34,10 +34,11 @@ flowchart TB
         end
     end
 
-    subgraph sec_module["security — data access policy (3 tiers)"]
+    subgraph sec_module["security — data access policy (4 tiers)"]
         AdminPolicy["Admin\naoss:* on collection + indexes"]
         ROPolicy["Read-only\naoss:ReadDocument + DescribeIndex"]
         NodePolicy["Per-node write\naoss:WriteDocument on {node}-* indexes"]
+        UnlimitedPolicy["Optional unlimited write\nread/write on all matching collection indexes"]
     end
 
     subgraph datastore["Data store — deploy one"]
@@ -70,11 +71,13 @@ flowchart TB
     VPCE --- SG --> Collection
 
     EncPolicy & NetPolicy -.->|"required before\ncollection creation"| Collection
-    AdminPolicy & ROPolicy & NodePolicy -->|"controls access to"| Collection
+    AdminPolicy & ROPolicy & NodePolicy & UnlimitedPolicy -->|"controls access to"| Collection
 
     SSM -.->|"cognito-admin-role ARN\n+ per-node writer role ARNs"| AdminPolicy & NodePolicy
     Collection -.->|"collection_name + arn\nwritten to SSM on deploy"| SSM
 ```
+
+The optional unlimited-write tier grants principals in `unlimited_write_roles` read/write access to all indexes in collections matching `collection_name`, without collection management. Production manual-run principals may be granted this access; no rule is created when the list is empty.
 
 ## Prerequisites
 
