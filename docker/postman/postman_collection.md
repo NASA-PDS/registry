@@ -89,6 +89,7 @@ Contact Support:
   - [`GET`] [NASA-PDS/registry-api#406 search on NOT existent field](#get-nasa-pdsregistry-api406-search-on-not-existent-field)
   - [`GET`] [NASA-PDS/registry-api#406 search on NOT existent wildcard field](#get-nasa-pdsregistry-api406-search-on-not-existent-wildcard-field)
 - [other tickets](#other-tickets)
+  - [`GET`] [NASA-PDS/registry-api#551 filtered pagination on the sort field](#get-nasa-pdsregistry-api551-filtered-pagination-on-the-sort-field)
   - [`GET`] [NASA-PDS/registry-api#277 /properties endpoint](#get-nasa-pdsregistry-api277-properties-endpoint)
   - [`GET`] [NASA-PDS/registry-api#326 list product classes](#get-nasa-pdsregistry-api326-list-product-classes)
   - [`GET`] [NASA-PDS/registry-api#375 csv response, use | as inner list separator](#get-nasa-pdsregistry-api375-csv-response-use-as-inner-list-separator)
@@ -1088,6 +1089,18 @@ Contact Support:
 ---
 
 ## other tickets
+
+### `GET` NASA-PDS/registry-api#551 filtered pagination on the sort field
+
+**GitHub:** [NASA-PDS/registry-api#551](https://github.com/NASA-PDS/registry-api/issues/551)
+
+**URL:** `{{baseUrl}}/products?q=(ops:Harvest_Info.ops:harvest_date_time ge "2024-01-23T22:53:30.402453Z")&sort=ops:Harvest_Info.ops:harvest_date_time&limit=2&search-after=2024-01-23T22:53:30.402453Z`
+
+**Tests:**
+
+- Filtered pagination returns results or a specific cursor error
+
+---
 
 ### `GET` NASA-PDS/registry-api#277 /properties endpoint
 

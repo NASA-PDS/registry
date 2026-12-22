@@ -3948,6 +3948,59 @@
       "name": "other tickets",
       "item": [
         {
+          "name": "NASA-PDS/registry-api#551 filtered pagination on the sort field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Filtered pagination returns results or a specific cursor error\", () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "  if (pm.response.code === 400) {",
+                  "    pm.expect(pm.response.text()).to.include(\"search-after\");",
+                  "  } else {",
+                  "    pm.expect(pm.response.json().data).to.be.an(\"array\");",
+                  "  }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?q=(ops:Harvest_Info.ops:harvest_date_time ge \"2024-01-23T22:53:30.402453Z\")&sort=ops:Harvest_Info.ops:harvest_date_time&limit=2&search-after=2024-01-23T22:53:30.402453Z",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "(ops:Harvest_Info.ops:harvest_date_time ge \"2024-01-23T22:53:30.402453Z\")"
+                },
+                {
+                  "key": "sort",
+                  "value": "ops:Harvest_Info.ops:harvest_date_time"
+                },
+                {
+                  "key": "limit",
+                  "value": "2"
+                },
+                {
+                  "key": "search-after",
+                  "value": "2024-01-23T22:53:30.402453Z"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "NASA-PDS/registry-api#277 /properties endpoint",
           "event": [
             {
