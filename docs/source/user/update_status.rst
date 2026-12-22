@@ -24,6 +24,52 @@ Archive Status Values
      - Ingested but not yet publicly available (default on ingest).
 
 
+Mapping to the Operations Local Data Dictionary
+************************************************
+
+The Operations Local Data Dictionary (Operations LDD) replaces ``archive_status`` with four attributes. Each ``archive_status`` value
+translates to the following values.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 21 21 21 21
+
+   * - ``archive_status``
+     - ``systems_lifecycle_phase``
+     - ``systems_lifecycle_state``
+     - ``archive_lifecycle_state``
+     - ``archive_quality``
+   * - ``archived``
+     - ``available``
+     - ``complete``
+     - ``released``
+     - ``satisfactory``
+   * - ``certified``
+     - ``available``
+     - ``complete``
+     - ``released``
+     - ``satisfactory``
+   * - ``restricted``
+     - ``available``
+     - ``complete``
+     - ``released``
+     - ``satisfactory``
+   * - ``staged``
+     - ``staging``
+     - ``complete``
+     - ``released``
+     - ``satisfactory``
+
+``restricted`` is distinguished from ``archived`` by
+``Access_Info.authorization_required`` set to ``true``. See the
+`Access_Info section of the Operations LDD user guide
+<https://pds-data-dictionaries.github.io/ldd-ops/user/user-guide.html#access-info>`_.
+
+.. note::
+   ``certified`` is mapped the same as ``archived`` and is subject to change. The nodes that use
+   ``certified`` do not apply it consistently.
+
+
 Set Archive Status
 ******************
 
