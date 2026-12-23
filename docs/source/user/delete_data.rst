@@ -72,7 +72,7 @@ identifier with your values.
 Choose a Delete Option
 **********************
 
-``delete-data`` can select documents by LIDVID, collection, or package ID. The options differ
+``delete-data`` can select documents by LIDVID or package ID. The options differ
 a great deal in speed and in how much they remove.
 
 .. list-table::
@@ -85,20 +85,18 @@ a great deal in speed and in how much they remove.
    * - ``-lidvid``
      - The documents with that LIDVID, in the registry index. Also deletes the refs entries
        whose collection is that LIDVID.
-     - One request per LIDVID. Fast for a few LIDVIDs, slow for many.
-   * - ``-collection``
-     - The collection's primary member products, then the collection and its refs entries.
-       Secondary references are not deleted.
-     - One request per member product. Slow for large collections.
+     - Each run deletes one LIDVID, so deleting many LIDVIDs takes many runs. Fast for a few
+       LIDVIDs, slow for many.
    * - ``-packageId``
      - Every document in the registry and refs indices with that package ID.
-     - Two requests in total (one per index). Fast, even for tens of thousands of documents.
+     - Sends a delete-by-query to each index per pass, rather than one request per document.
+       Fast, even for tens of thousands of documents.
 
 A package ID identifies a harvest run, not a bundle. One run can load several bundles, so a
 package can hold documents that belong to other bundles. ``-packageId`` deletes all of them.
 
 Check a Package Before Deleting by Package ID
-=============================================
+*********************************************
 
 Count what a package holds before using ``-packageId``. The following search groups the
 documents in the package by whether their LIDVID starts with the prefix you intend to delete.
@@ -132,7 +130,7 @@ Run it against the registry index, then again against the refs index with
 
 If ``other`` is 0 for a package in both indices, the package holds only the data you are
 deleting and ``-packageId`` is safe. If it is not 0, do not use ``-packageId`` for that
-package. Delete its matching documents with ``-lidvid`` or ``-collection`` instead.
+package. Delete its matching documents with ``-lidvid`` instead.
 
 Delete by package ID, using shell variables:
 
