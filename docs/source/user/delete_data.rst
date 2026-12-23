@@ -24,15 +24,6 @@ identifier with your values.
        -es file://$HOME/.pds/registry-config-{node}-{venue}.xml \
        -lidvid urn:nasa:pds:context:target:asteroid.4_vesta::1.1
 
-**Linux / macOS — delete by LID:**
-
-.. code-block:: bash
-
-   registry-manager delete-data \
-       -auth $HOME/.pds/registry-auth-{venue}.txt \
-       -es file://$HOME/.pds/registry-config-{node}-{venue}.xml \
-       -lid urn:nasa:pds:context:target:asteroid.4_vesta
-
 **Linux / macOS — delete by package / job ID:**
 
 .. code-block:: bash
@@ -41,14 +32,6 @@ identifier with your values.
        -auth $HOME/.pds/registry-auth-{venue}.txt \
        -es file://$HOME/.pds/registry-config-{node}-{venue}.xml \
        -packageId 8d12a9ba-2ba0-4d80-8ce9-65da271ecf89
-
-**Linux / macOS — delete all data:**
-
-.. code-block:: bash
-
-   registry-manager delete-data -all \
-       -auth $HOME/.pds/registry-auth-{venue}.txt \
-       -es file://$HOME/.pds/registry-config-{node}-{venue}.xml
 
 **Windows — delete by LIDVID:**
 
