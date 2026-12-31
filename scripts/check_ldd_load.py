@@ -105,6 +105,10 @@ def expected_field_ids(ldd: dict[str, Any], namespace: str) -> list[str]:
                     continue
                 a = attr_id.split(".")
                 ids.add(f"{class_ns}:{class_name}/{a[-2]}:{a[-1]}")
+                if a[-2] != class_ns:
+                    # registry-common (LddEsJsonWriter.writeRecord) also writes a second doc for attributes
+                    # whose namespace differs from the class namespace, re-keyed under the class namespace.
+                    ids.add(f"{class_ns}:{class_name}/{class_ns}:{a[-1]}")
     return sorted(ids)
 
 
