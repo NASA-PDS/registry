@@ -640,4 +640,4 @@ python "${SCRIPT}" --all --delete
 
 `--delete` removes only the stale sentinel document, never the field documents, and re-verifies each sentinel immediately before deleting it. Re-run Harvest for the affected nodes afterwards to reload the LDDs.
 
-The LDD JSON is fetched from `https://pds.nasa.gov/pds4/<namespace>/v1/<file>`. Sentinels whose JSON cannot be fetched or parsed are reported as `UNCHECKED`.
+The LDD JSON is fetched from `https://pds.nasa.gov/pds4/<namespace>/v1/<file>`. Sentinels whose JSON cannot be fetched or parsed (for example an HTTP 404) are reported as `UNCHECKED`. This is most likely a problem, so the script asks yes/no whether it is expected for each one. Answering `yes` records it as `UNCHECKED_EXPECTED`; any other answer, or a non-interactive run, leaves it as `UNCHECKED` and the script exits non-zero. Unchecked sentinels are never deleted.

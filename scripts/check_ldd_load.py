@@ -14,7 +14,10 @@ Verdicts:
                    Harvest will never reload. Delete that one sentinel doc and re-run Harvest.
   NOT_LOADED       no sentinel and fields missing. Harvest should (re)load on the next run.
   LAG              fields exist via search but not mget (or the reverse). Index propagation delay.
-  UNCHECKED        (--all only) the LDD JSON for a sentinel could not be fetched or parsed.
+  UNCHECKED        (--all only) the LDD JSON for a sentinel could not be fetched or parsed. This is most
+                   likely a problem, so the script asks yes/no whether it is expected. 'yes' reports it as
+                   UNCHECKED_EXPECTED; otherwise (or when not interactive) it stays UNCHECKED and the exit
+                   code is non-zero. Unchecked sentinels are never deleted.
 
 Single LDD:
   check_ldd_load.py --index img-registry-dd \
@@ -328,8 +331,10 @@ def run_all(args: argparse.Namespace) -> int:
             extra = f"  {row['found_mget']}/{row['expected']} fields"
         print(f"[{n}/{len(hits)}] {row['verdict']:<16} {index}  {ns}  {ldd_file}  ({row.get('date')}){extra}{flag}")
 
+    confirm_unchecked(results)
+
     stale = [r for r in results if r["verdict"] in _BAD]
-    other = [r for r in results if r["verdict"] not in _BAD and r["verdict"] != "OK"]
+    other = [r for r in results if r["verdict"] not in _BAD and r["verdict"] not in ("OK", "UNCHECKED_EXPECTED")]
     print(f"\n=== Summary: {len(results)} sentinels, {len(stale)} STALE_SENTINEL, "
           f"{len(other)} other non-OK, {len(results) - len(stale) - len(other)} OK ===")
     if stale:
@@ -354,7 +359,37 @@ def run_all(args: argparse.Namespace) -> int:
         }
         if cleanup_stale(stale, ldd_by_row):
             return 1
-    return 2 if stale else 0
+    return 2 if stale or other else 0
+
+
+def confirm_unchecked(results: list[dict[str, Any]]) -> None:
+    """Ask yes/no for each UNCHECKED sentinel group. An unchecked LDD is most likely a problem.
+
+    Answering 'yes' (expected) marks the rows UNCHECKED_EXPECTED. Anything else, or a non-interactive
+    run, leaves them UNCHECKED so the summary lists them and the exit code is non-zero.
+    """
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in results:
+        if r["verdict"] == "UNCHECKED":
+            groups.setdefault(r.get("reason", "unknown"), []).append(r)
+    if not groups:
+        return
+    print("\n=== Unchecked sentinels ===")
+    print("These LDDs could not be compared against the index. This is most likely a problem.")
+    interactive = sys.stdin.isatty()
+    for reason, rows in groups.items():
+        print(f"\n  {reason}")
+        for r in rows:
+            print(f"    [{r['index']}]  ns={r['namespace']}  file={r['file']}  date={r['date']}")
+        if not interactive:
+            print("  (non-interactive: left as UNCHECKED)")
+            continue
+        answer = input("  Is it expected that this cannot be checked? [yes/no]: ").strip().lower()
+        if answer in ("y", "yes"):
+            for r in rows:
+                r["verdict"] = "UNCHECKED_EXPECTED"
+        else:
+            print("  Left as UNCHECKED; it will be listed in the summary and the exit code will be non-zero.")
 
 
 def main() -> int:
