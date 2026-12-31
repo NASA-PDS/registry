@@ -3,6 +3,11 @@ output "api_id" {
   value       = aws_api_gateway_rest_api.main.id
 }
 
+output "api_name" {
+  description = "Name of the API Gateway REST API"
+  value       = aws_api_gateway_rest_api.main.name
+}
+
 output "api_arn" {
   description = "ARN of the API Gateway REST API"
   value       = aws_api_gateway_rest_api.main.arn

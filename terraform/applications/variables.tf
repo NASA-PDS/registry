@@ -169,3 +169,9 @@ variable "acm_certificate_arn" {
   type        = string
   default     = ""
 }
+
+variable "name_suffix" {
+  description = "Optional suffix appended to this module's resource names (e.g. Lambda function, Lambda layer, API Gateway) so an independent deployment can run alongside the nominal one without name collisions. Empty by default, meaning no suffix: each name keeps exactly its original form."
+  type        = string
+  default     = ""
+}

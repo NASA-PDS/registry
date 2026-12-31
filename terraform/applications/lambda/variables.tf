@@ -59,3 +59,9 @@ variable "common_tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "name_suffix" {
+  description = "Optional suffix appended to this module's resource names (Lambda function, Lambda layer) so an independent deployment can run alongside the nominal one without name collisions. Empty by default, meaning no suffix: each name keeps exactly its original form."
+  type        = string
+  default     = ""
+}

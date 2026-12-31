@@ -1,8 +1,9 @@
 locals {
   module_name = "get_awskeys_from_cognitojwt"
-  lambda_name = "pds-registry-get-awskeys-from-cognitojwt"
+  name_suffix = var.name_suffix != "" ? "-${var.name_suffix}" : ""
+  lambda_name = "pds-registry-get-awskeys-from-cognitojwt${local.name_suffix}"
 
-  layer_name  = "pds-registry-lambda-layer"
+  layer_name  = "pds-registry-lambda-layer${local.name_suffix}"
   source_file = "${path.module}/src/${local.module_name}.py"
   handler     = "${local.module_name}.lambda_handler"
 

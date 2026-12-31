@@ -38,6 +38,7 @@ module "lambda" {
   vpc_subnet_ids             = var.subnet_ids
   vpc_security_group_ids     = var.security_group_ids
   common_tags                = var.common_tags
+  name_suffix                = var.name_suffix
 
 }
 
@@ -46,7 +47,7 @@ module "lambda" {
 module "api_gateway" {
   source = "./api_gateway"
 
-  api_name             = var.api_gateway_name
+  api_name             = var.name_suffix != "" ? "${var.api_gateway_name}-${var.name_suffix}" : var.api_gateway_name
   api_description      = "API Gateway for PDS Registry credentials service"
   stage_name           = var.api_gateway_stage_name
   lambda_function_name = module.lambda.lambda_function_name
