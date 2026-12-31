@@ -606,3 +606,38 @@ Or use `--no-registry` if registry counts are not needed.
 **`ERROR Registry authentication failed`**
 
 Check the values in `${HOME}/.pds/.registry-client` (step 3), then re-run step 4. Request corrected credentials from PDS Engineering Node if they are still rejected.
+
+---
+
+### LDD Load Check Script
+
+Detect LDDs that Harvest believes are loaded (an `LDD_Info` sentinel exists) but whose field documents are missing from a node's `-dd` index. Harvest skips a sentinel-marked LDD forever, so these cause persistent `Could not find the data type for the field ...` errors.
+
+#### How It Works
+
+For each sentinel, the script downloads the LDD JSON named by the sentinel, builds the list of field IDs the LDD defines for its namespace (`class_ns:class_name/attr_ns:attr_name`), and looks each one up in the `-dd` index with `_mget` (the path Harvest uses) and `_search`. A sentinel whose fields are missing from both is reported as `STALE_SENTINEL`. Fields found by only one path are reported as `LAG`.
+
+Unlike `detect_stale_ldd_sentinels.py`, which only flags namespaces with zero field documents, this also catches partial loads of a namespace that has other versions loaded.
+
+#### Usage
+
+Credentials are the same as the other registry scripts (`$HOME/.pds/.registry-client`).
+
+```bash
+SCRIPT="scripts/check_ldd_load.py"
+
+# One LDD in one node (read-only)
+INDEX="<node>-registry-dd"
+LDD_URL="https://pds.nasa.gov/pds4/<namespace>/v1/<ldd-file>.JSON"
+python "${SCRIPT}" --index "${INDEX}" --ldd "${LDD_URL}"
+
+# Every sentinel in every node (read-only)
+python "${SCRIPT}" --all --json-out ldd_sweep.json
+
+# Sweep, then delete the stale sentinels after typing 'yes'
+python "${SCRIPT}" --all --delete
+```
+
+`--delete` removes only the stale sentinel document, never the field documents, and re-verifies each sentinel immediately before deleting it. Re-run Harvest for the affected nodes afterwards to reload the LDDs.
+
+The LDD JSON is fetched from `https://pds.nasa.gov/pds4/<namespace>/v1/<file>`. Sentinels whose JSON cannot be fetched or parsed are reported as `UNCHECKED`.
